@@ -1,0 +1,156 @@
+<!doctype html>
+<!-- auto-modifié: 2025-12-01 - moved forms into modals and added modal open/close logic -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Investissement </title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="errorPanel" role="alert" aria-live="assertive"></div>
+
+  <div id="root">
+    <!-- Dashboard et UI rendus par app.js -->
+    <header class="topbar">
+      <h1>ADAMA AMADOU KEITA</h1>
+      <div id="timestamp" class="timestamp"></div>
+    </header>
+
+    <main id="mainContent" class="container" aria-live="polite">
+      <!-- Activation banner -->
+      <div id="activationBanner" class="banner hidden">Compte non activé</div>
+
+      <section class="cards" id="cards">
+        <!-- Cards rendered by JS -->
+      </section>
+
+      <div class="actions">
+        <!-- <button id="btnInvestPreset">Investir 800 000</button> -->
+        <button id="btnInvestOpen">Investir libre</button>
+        <button id="btnExport">Exporter état</button>
+        <button id="btnImport">Importer état</button>
+        <input id="fileImport" type="file" accept="application/json" style="display:none" />
+      </div>
+
+      <!-- auto-modifié: 2025-12-01 - insert boutons + modals -->
+      <!-- CARDS / BOUTONS D'ACCÈS -->
+      <div class="access-buttons">
+        <button id="open-invest-btn" class="primary-btn">Ouvrir Investissement</button>
+        <button id="open-withdraw-btn" class="primary-btn">Ouvrir Retrait</button>
+        <button id="open-profile-btn" class="primary-btn">Ouvrir Profil</button>
+      </div>
+
+      <!-- Invest Modal (hidden by default) -->
+      <div id="investModal" class="modal hidden" aria-hidden="true" role="dialog" aria-modal="true">
+        <div class="modal-content" role="document">
+          <button class="modal-close" data-target="investModal" aria-label="Fermer le modal Investissement">&times;</button>
+          <!-- Insère ici EXACTEMENT le formulaire Invest existant (inputs ids gardés) -->
+          <div id="invest-form-container">
+            <section class="card">
+              <h3>Investir</h3>
+              <form id="investForm">
+                <label for="investAmount">Montant</label>
+                <input id="investAmount" type="number" min="1" />
+                <div class="invest-presets">
+                  <button type="button" data-amount="800000" class="preset">800 000</button>
+                </div>
+                <div id="roiEstimate" class="roi">Estimation gain: -</div>
+                <button id="btnConfirmInvest" type="button">Confirmer</button>
+                <button id="btnCancelInvest" type="button">Annuler</button>
+              </form>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- Withdraw Modal -->
+      <div id="withdrawModal" class="modal hidden" aria-hidden="true" role="dialog" aria-modal="true">
+        <div class="modal-content" role="document">
+          <button class="modal-close" data-target="withdrawModal" aria-label="Fermer le modal Retrait">&times;</button>
+          <div id="withdraw-form-container">
+            <section id="withdrawSection" class="card">
+              <h3>Retrait</h3>
+              <form id="withdrawForm">
+                <label for="withdrawNetwork">Réseau</label>
+                <select id="withdrawNetwork">
+                  <option>Wave</option>
+                  <option>Orange Money</option>
+                  <option>Mobile Money</option>
+                </select>
+
+                <label for="withdrawPhone">Numéro destinataire</label>
+                <input id="withdrawPhone" type="tel" />
+
+                <label for="withdrawBeneficiary">Nom bénéficiaire</label>
+                <input id="withdrawBeneficiary" type="text" />
+
+                <label for="withdrawAmount">Montant</label>
+                <input id="withdrawAmount" type="number" min="1" />
+
+                <button id="btnWithdraw" type="button">Demander retrait</button>
+              </form>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Modal -->
+      <div id="profileModal" class="modal hidden" aria-hidden="true" role="dialog" aria-modal="true">
+        <div class="modal-content" role="document">
+          <button class="modal-close" data-target="profileModal" aria-label="Fermer le modal Profil">&times;</button>
+          <div id="profile-form-container">
+            <section id="profileSection" class="card">
+              <h3>Profil</h3>
+              <div id="profileInfo"></div>
+              <label for="kycFile">Uploader document KYC </label>
+              <input id="kycFile" type="file" />
+              <button id="btnRequestActivation" type="button">En savoir</button>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <section id="tradingViewCard" class="card tradingview">
+        <h3>TradingView</h3>
+        <!-- Container pour widget TradingView. Le script est injecté dynamiquement par `app.js`. -->
+        <div id="tv_container" class="tradingview-widget-container">
+          <div class="tv-placeholder">Chargement TradingView...</div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <a href="https://wa.me/447577326419" target="_blank" rel="noopener">WhatsApp: +44 7577 326419</a>
+    </footer>
+  </div>
+
+  <!-- Auth modal (full-screen white) -->
+  <div id="authModal" class="auth-modal" role="dialog" aria-modal="true">
+    <div class="auth-inner" role="document">
+      <h2>Connexion</h2>
+      <p class="auth-helper">Connecte-toi avec ton numéro (format +2250123456789). Aucun envoi réseau.</p>
+      <form id="authForm">
+        <label for="phoneInput">Numéro de téléphone</label>
+        <input id="phoneInput" name="phone" type="tel" placeholder="+2250123456789" autocomplete="tel" required />
+        <div id="authError" class="error-message" aria-live="assertive"></div>
+        <div id="authInfoBar" class="info-bar hidden" aria-live="polite"></div>
+        <div class="auth-actions">
+          <button id="btnAuth" type="submit">
+            <span class="btn-label">Se connecter</span>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+          <button id="btnDemoMode" type="button" class="secondary">Continuer en mode démo</button>
+        </div>
+      </form>
+      <div id="authFailBanner" class="info-bar danger hidden">Impossible d'accéder — voir console ou #errorPanel</div>
+    </div>
+  </div>
+
+  <div id="health" class="health">loading</div>
+
+  <script src="utils.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
